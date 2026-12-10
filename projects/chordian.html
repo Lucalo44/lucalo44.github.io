@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chordian, Luca Lodewick</title>
+<meta name="description" content="A unique new instrument which blends complex sensors with high-level MIDI/MaxMSP Programming">
+<link rel="icon" href="../assets/site/headshot.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Serif:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+
+
+
+
+</head>
+<body class="page-project">
+<header class="topbar">
+  <a class="mark" href="../index.html"><span class="mark-box">LL</span><span class="mark-name">Luca Lodewick</span></a>
+  <nav>
+    <a href="../engineering.html">Engineering</a>
+    <a href="../music.html">Music</a>
+    <a href="../index.html#about">About</a>
+    <a href="../assets/site/Luca_Lodewick_Resume.pdf" target="_blank" rel="noopener">Resume</a>
+  </nav>
+</header>
+<main>
+
+<article class="project">
+  <header class="proj-head wrap">
+    <p class="crumbs"><a href="../index.html">Portfolio</a> / <a href="../engineering.html">Engineering</a> · <a href="../music.html">Music</a></p>
+    <h1>Chordian</h1>
+    <p class="proj-desc">A unique new instrument which blends complex sensors with high-level MIDI/MaxMSP Programming</p>
+    <dl class="spec spec-row">
+      <div><dt>Created</dt><dd><time datetime="2025-12-18">December 18, 2025</time></dd></div>
+      <div><dt>Group Members</dt><dd>Leia Hannes, Jude Vamenta, Bix Von-Goeler</dd></div>
+      <div class="spec-tags"><dt>Tags</dt><dd><ul class="tags"><li>Acoustics</li><li>CAD</li><li>Electronics</li><li>Fabrication</li><li>Programming</li><li>Synthesis</li></ul></dd></div>
+    </dl>
+  </header>
+  <figure class="proj-cover"><img src="../assets/chordian/maxpatch.webp" alt=""></figure>
+  <div class="prose wrap-narrow">
+    <h3>Goals:</h3><p>Electronic Music Instrument Design was one of the most interesting courses I have taken in my undergraduate career. Tasked with creating an entirely new instrument from scratch by using an array of high tech software and sensors, I was deeply challenged. Primarily, thinking of something that no one has ever made music with before is not an activity many find themselves pondering. However, when presented with the challenge of making something so unique, I had a few ideas ready to go. Inspired by the twanging of a doorstop and the high levels of expression offered by the two-handed accordion, The Chordian was born.</p><figure><img alt="" loading="lazy" src="../assets/chordian/explodedchordian.webp"/></figure><h3>Personal Contributions:</h3><p>Our design team worked effectively to divvy up the workload of this project into a few categories. After ideating on an initial design, we split the building process into Arduino Code, Max Code, fabrication, and CAD. While we each worked on our set goal, we made sure to cross-reference each other’s designs, and continually helped other aspects of the design process when able.</p><p>My main contributions fell in combining the complex and large amount of sensor data with a software-based synthesizer, allowing the instrument to actually make sound. The sensor coding was done in MaxMSP, a visual/patch-based software, which then output MIDI signals to Reason, a software synthesizer. Creating a patch that was not only capable of reading the dozens of sensor values simultaneously but also allowing each of them to control a different mode of expression of the instrument was a deeply engaging challenge. It required me to learn the MIDI protocol as well as think about the translation of analog sensors to digital synthesis.</p><figure><img alt="" loading="lazy" src="../assets/chordian/image.webp"/><figcaption><em>In order to reduce visual clutter, subpatching was used for each sensor. See below for subpatch details. </em></figcaption></figure><hr/><h3>Ideation:</h3><p>From the jump I knew that I wanted to build a keyed instrument - similar to a piano - with two axes of expression per key. With this in mind, we landed on a MIDI accordion to represent both this design goal and allow self accompaniment. Our first design wired each sensor manually to an external Arduino, which was not entirely practical from a player’s standpoint.</p><div class="cols"><div class="col"><figure><img alt="" loading="lazy" src="../assets/chordian/image-1.webp"/></figure></div><div class="col"><figure><img alt="" loading="lazy" src="../assets/chordian/image-2.webp"/></figure></div></div><p>This design also implemented a low-polling-rate infrared sensor, which did not give accurate or expressive data as the two halves of the instrument were moved by the player. For our second design, we had three primary changes to make:</p><ol start="1"><li>Ensure fully wireless functionality.</li></ol><ol start="2"><li>Vastly increase robustness of construction.</li></ol><ol start="3"><li>Allow even more expression for Chordian players. </li></ol><p>Transferring much of what we learned from our prototype, we changed the following design elements:</p><ol start="1"><li>All electronic elements were now mounted to a metal frame housed in an acrylic housing. </li></ol><ol start="2"><li>Flex sensors previously present on the underside of each key were replaced with force sensitive resistors mounted under the sliders. </li></ol><ol start="3"><li>Right-hand chord buttons were replaced with mechanical key switches and octave and patch-switch controls were added. </li></ol><ol start="4"><li>Instrument to computer communication was now handled via ESP32s, which allow for fully wireless connection. </li></ol><div class="cols"><div class="col"><figure><img alt="" loading="lazy" src="../assets/chordian/image-3.webp"/></figure></div><div class="col"><figure><img alt="" loading="lazy" src="../assets/chordian/image-4.webp"/></figure></div></div><figure><img alt="" loading="lazy" src="../assets/chordian/image-5.webp"/></figure><p>With these changes in place, alongside corresponding tweaks to the Max and Arduino code, the second version of the Chordian was finished and playable.</p><figure><img alt="" loading="lazy" src="../assets/chordian/image-6.webp"/></figure><figure><img alt="" loading="lazy" src="../assets/chordian/image-7.webp"/></figure>
+  </div>
+  <nav class="pager wrap">
+    <a class="pager-prev" href="archtop-guitar.html"><span class="label">← Newer</span>Archtop Guitar</a>
+    <a class="pager-next" href="detangulator-5000.html"><span class="label">Older →</span>Detangulator 5000</a>
+  </nav>
+</article>
+
+</main>
+<footer class="foot">
+  <div class="foot-grid">
+    <div><span class="label">Contact</span><a href="mailto:luca.lodewick@tufts.edu">luca.lodewick@tufts.edu</a></div>
+    <div><span class="label">Location</span>Medford, MA | Brooklyn, NY</div>
+    <div><span class="label">Elsewhere</span><a href="https://www.linkedin.com/in/luca-lodewick-6a8b78346/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/Lucalo44" target="_blank" rel="noopener">GitHub</a></div>
+  </div>
+  <p class="foot-note">© 2026 Luca Lodewick · Also in: <a href="../retro/index.html">Retro Aqua</a> · <a href="../web1/index.html">Web 1.0</a></p>
+</footer>
+<div class="lightbox" hidden><img alt=""><button aria-label="Close">×</button></div>
+<script src="../site.js"></script>
+
+
+
+
+</body>
+</html>
