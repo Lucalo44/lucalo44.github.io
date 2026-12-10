@@ -78,7 +78,7 @@ a:visited{color:#551a8b}
 
 /* category */
 .cat-banner{height:200px;background-size:cover;background-position:center;border:3px solid #000;display:flex;align-items:flex-end;padding:14px 18px;margin-bottom:14px}
-.cat-banner h1{margin:0;font:400 54px/1 "Luckiest Guy",Impact,sans-serif;color:var(--yel);text-transform:uppercase;text-shadow:3px 3px 0 #000}
+.cat-banner h1{margin:0;overflow-wrap:anywhere;font:400 clamp(30px,9vw,54px)/1 "Luckiest Guy",Impact,sans-serif;color:var(--yel);text-transform:uppercase;text-shadow:3px 3px 0 #000}
 .filters{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
 .chip{font:13px var(--sans);padding:4px 10px}
 
