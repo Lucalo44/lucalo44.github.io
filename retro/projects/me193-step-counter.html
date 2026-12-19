@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StepNet Step Counter, Luca Lodewick</title>
+<meta name="description" content="A 70,657-weight convolutional network that counts steps from two ankle IMUs.">
+<link rel="icon" href="../../assets/site/headshot.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Nunito+Sans:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css">
+
+</head>
+<body class="page-project">
+<div class="sky" aria-hidden="true"><span class="b b1"></span><span class="b b2"></span><span class="b b3"></span><span class="b b4"></span><span class="b b5"></span><span class="hill"></span></div>
+<header class="menubar">
+  <a class="menubar-name" href="../index.html"><img src="../../assets/site/headshot.webp" alt="">Luca Lodewick</a>
+  <nav class="dock">
+    <a class="pill" href="../index.html">Home</a>
+    <a class="pill" href="../engineering.html">Engineering</a>
+    <a class="pill" href="../music.html">Music</a>
+    <a class="pill" href="../../assets/site/Luca_Lodewick_Resume.pdf" target="_blank" rel="noopener">Resume</a>
+  </nav>
+</header>
+<main class="desk">
+
+<p class="crumbs"><a class="aqua grey small" href="me193.html">‹ ME193</a></p>
+<div class="proj">
+  <section class="win proj-win"><div class="titlebar"><span class="lights"><i></i><i></i><i></i></span><span class="wtitle">StepNet Step Counter</span></div><div class="win-body">
+    
+    <p class="sub-label">HW 7 · How many steps?</p><h1 class="proj-title">StepNet Step Counter</h1>
+    <p class="proj-desc">A 70,657-weight convolutional network that counts steps from two ankle IMUs.</p>
+    <div class="prose"><h2>GaitID Step Counter</h2>
+<p>Converting the already existing framework of my GaitID software to count steps was fairly simple. I knew that training and the ensuing neural net would be important so I focused on that rather than maximizing sensors. To add a second sensor, I strapped a LEGO Education Double Motor to my left ankle for its built-in IMU. One sensor per ankle puts every heel strike right under one of them. The result is StepNet, a 70,657-weight convolutional network that counted my walk to class with only the board on my leg.</p>
+<figure class="anim"><video src="../../assets/me193/GaitID_notion_media_devices-all-modes.mp4" autoplay loop muted playsinline preload="metadata"></video></figure>
+
+<h2>How the data gets in</h2>
+<p>The UNO Q streams the MPU at 50Hz over Wi-Fi. The Double Motor streams over Bluetooth at about 63Hz. The laptop puts both on one clock and resamples them onto a 50Hz grid, and on real data the two ankles lined up within 20ms.</p>
+<figure class="anim"><video src="../../assets/me193/GaitID_notion_media_stepnet-1-raw-signals.mp4" autoplay loop muted playsinline preload="metadata"></video></figure>
+
+<p>Each sample becomes 20 channels. Per sensor, those are the accelerometer and gyro axes, |a|, |ω| and a present flag, plus the motor's pitch and roll. Gravity and strap tilt get subtracted out. A training batch is a tensor of shape (24, 20, 400), or 24 crops of 8s.</p>
+<figure class="anim"><video src="../../assets/me193/GaitID_notion_media_stepnet-2-into-a-tensor.mp4" autoplay loop muted playsinline preload="metadata"></video></figure>
+
+<h2>Labels</h2>
+<p>Each take only stores the step count I said out loud. My first labeller picked the biggest |a| spikes. This was not a major success. The swing itself moves |a| by up to 0.9g, so it found 188 candidate peaks for 83 steps. The gyro fixed it. Each stride makes one |ω| hump of 300–500°/s, and my 83-step take had 41 humps on the right ankle and 42 on the left. Each labelled step becomes a bump with an area of exactly 1.</p>
+<h2>StepNet</h2>
+<p>StepNet is a temporal convolutional network. A 1×1 convolution feeds five residual blocks with dilations of 1, 2, 4, 8 and 16, so each output sees 125 samples, or 2.5s. That covers about two strides. A softplus at the end gives a step density for every 20ms sample. The count is the sum of that density, with no thresholds and no double counting.</p>
+<figure class="anim"><video src="../../assets/me193/GaitID_notion_media_stepnet-3-forward-pass.mp4" autoplay loop muted playsinline preload="metadata"></video></figure>
+
+<p>Training runs on random 8s crops with strap rotation, gain changes, clock skew and sensor dropout. The dropout lets one network count with either sensor missing. The loss is 100 × density error² plus 0.05 × count error². <code>loss.backward()</code> hands every weight a gradient, and AdamW steps them. On the Mac's GPU a batch takes 11ms, against 200ms on the CPU.</p>
+<figure class="anim"><video src="../../assets/me193/GaitID_notion_media_stepnet-4-loss.mp4" autoplay loop muted playsinline preload="metadata"></video></figure>
+
+<figure class="anim"><video src="../../assets/me193/GaitID_notion_media_stepnet-5-backpropagation.mp4" autoplay loop muted playsinline preload="metadata"></video></figure>
+
+<p>Of note, three bugs stacked up before it learned anything. The labels were wrong. Per-axis scaling turned a tilted strap into 40σ inputs. GroupNorm erased how hard my leg was moving, so standing still looked like walking. Once those were fixed, the loss fell from 0.48 to 0.086 in 30 epochs.</p>
+<figure class="anim"><video src="../../assets/me193/GaitID_notion_media_stepnet-6-training-epochs.mp4" autoplay loop muted playsinline preload="metadata"></video></figure>
+
+<h2>On the board</h2>
+<p>The UNO Q can't run PyTorch, so I export the weights to a 285KB numpy file. The numpy copy matches PyTorch to 1e-4 and takes 62ms per 10s pass on the board. It logs every sample, counts once a second and shows the total on the LED matrix.</p>
+<figure class="anim"><video src="../../assets/me193/GaitID_notion_media_stepnet-7-counting-the-walk.mp4" autoplay loop muted playsinline preload="metadata"></video></figure>
+
+<h2>The walk to class</h2>
+<p>To test it for real, I wore the board and a power bank to class. Over 14.9 minutes the board counted 1,140 live, and the laptop's PyTorch recount gave 1,142. For the last 4.6 minutes I was standing still, and the network kept adding 10 steps/min. It had only ever trained on walking. Taking out those 47 phantom steps puts the real count near 1,096. My next takes are standing and biking, to teach it zero.</p>
+<figure><img src="../../assets/me193/GaitID_notion_media_walk-to-class.webp" alt="" loading="lazy"></figure>
+
+<h2>Reflection questions</h2>
+<p><strong>What we learned:</strong> Baggy jeans can fit an entire GaitID Arduino Module underneath them. Also, it takes relatively little data to train a complex neural net.</p>
+<p><strong>What we are most proud of:</strong> These claude Gifs are great!</p>
+<p><strong>What took a while (was tough):</strong> Getting the UNOq to track data while not on any Wifi or laptop power was tricky but worked in the end.</p>
+<p><strong>Most spectacular failure:</strong> This time I stomped around my house and got odd looks from my housemates. It is also incredibly uncomfortable to walk down Boston Ave with a sharp plastic frame taped to your leg.</p>
+<a class="linkcard" href="https://github.com/Lucalo44/ME193-Code/tree/main/GaitID/stepcount" target="_blank" rel="noopener"><span class="linkcard-kind">Code</span><span class="linkcard-name">ME193-Code/GaitID/stepcount</span></a></div>
+    
+  </div></section>
+  <aside class="info-panel">
+    <section class="win mini"><div class="titlebar"><span class="lights"><i></i><i></i><i></i></span><span class="wtitle">Get Info</span></div><div class="win-body">
+      <dl>
+        
+        
+        <dt>Kind</dt><dd><a href="../engineering.html">Engineering</a></dd>
+        <dt>Tags</dt><dd><ul class="tags"><li>Python</li><li>Machine Learning</li><li>Electronics</li></ul></dd>
+      </dl>
+      <div class="navbtns">
+        <a class="aqua small" href="me193-silly-walks.html" title="Simulated Silly Walks">‹ Previous</a>
+        <a class="aqua small" href="me193-gait-identifier.html" title="Gait Identifier">Next ›</a>
+      </div>
+    </div></section>
+  </aside>
+</div>
+
+</main>
+<footer class="status">
+  <span><a href="mailto:luca.lodewick@tufts.edu">luca.lodewick@tufts.edu</a></span>
+  <span>Medford, MA | Brooklyn, NY</span>
+  <span>Also in: <a href="../../index.html">Clean</a> · <a href="../../web1/index.html">Web 1.0</a></span>
+  <span><a href="https://www.linkedin.com/in/lucalodewick/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/Lucalo44" target="_blank" rel="noopener">GitHub</a></span>
+</footer>
+<div class="lightbox" hidden><img alt=""><button aria-label="Close">×</button></div>
+<script src="../site.js"></script>
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-matlab.min.js"></script>
+
+
+</body>
+</html>

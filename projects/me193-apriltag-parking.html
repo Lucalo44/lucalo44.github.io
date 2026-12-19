@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AprilTag Parking, Luca Lodewick</title>
+<meta name="description" content="OpenCV finds an AprilTag and a PD loop drives the car until the tag sits in the middle of the frame.">
+<link rel="icon" href="../assets/site/headshot.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Serif:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css">
+
+</head>
+<body class="page-project">
+<header class="topbar">
+  <a class="mark" href="../index.html"><span class="mark-box">LL</span><span class="mark-name">Luca Lodewick</span></a>
+  <nav>
+    <a href="../engineering.html">Engineering</a>
+    <a href="../music.html">Music</a>
+    <a href="../index.html#about">About</a>
+    <a href="../assets/site/Luca_Lodewick_Resume.pdf" target="_blank" rel="noopener">Resume</a>
+  </nav>
+</header>
+<main>
+
+<article class="project">
+  <header class="proj-head wrap">
+    <p class="crumbs"><a href="../index.html">Portfolio</a> / <a href="../engineering.html">Engineering</a> / <a href="me193.html">ME193</a></p>
+    <p class="eyebrow sub-label">HW 2</p>
+    <h1>AprilTag Parking</h1>
+    <p class="proj-desc">OpenCV finds an AprilTag and a PD loop drives the car until the tag sits in the middle of the frame.</p>
+    <dl class="spec spec-row">
+      <div><dt>Created</dt><dd><time datetime="2026-09-22">September 22, 2026</time></dd></div><div><dt>Class</dt><dd><a href="me193.html">ME193</a></dd></div>
+      <div><dt>Group Members</dt><dd>Luca Lodewick, Jude Vamenta</dd></div>
+      <div class="spec-tags"><dt>Tags</dt><dd><ul class="tags"><li>Python</li><li>Programming</li></ul></dd></div>
+    </dl>
+  </header>
+  
+  <div class="prose wrap-narrow">
+    <figure><img src="../assets/me193/apriltag-ui.webp" alt="Webcam centering: the PD controller&#x27;s error, speed and distance factor drawn over the camera feed, with live Kp and Kd sliders." loading="lazy"><figcaption>Webcam centering: the PD controller&#x27;s error, speed and distance factor drawn over the camera feed, with live Kp and Kd sliders.</figcaption></figure>
+
+<h2>Method</h2>
+<p>Open CV acts as the main engine for this project. Similar to the work done in class, each frame is converted to greyscale, thresholded and then contoured to identify a four-sided shape resembling an apriltag. For each candidate, the interior contours of the greyscale image are checked against the known tag pattern to confirm the tag’s validity. With this shape well defined, the geometric mean of the four corners is used to find the center of the tag.</p>
+<p>Positioning this point to the center of the frame, in both the laptop and phone-driven cases, is controlled by a simple PD controller. Once again, openCV uses the distance between the centerline of the frame and the center of the tag to drive the control loop of:</p>
+<pre><code>raw = (kp * error + kd * smoothed_d_error) * distance_factor
+</code></pre>
+<p>which is then scaled by a distance factor to accelerate the loop when the tag is perceived as further from the screen.</p>
+<a class="linkcard" href="https://github.com/Lucalo44/ME193-Code/tree/main/aprilTags" target="_blank" rel="noopener"><span class="linkcard-kind">Code</span><span class="linkcard-name">ME193-Code/aprilTags</span></a>
+<h2>Questions</h2>
+<p><strong>Describe the controller (called a policy these days) - how is it determining the motor speed?</strong></p>
+<p>The controller operates in a few stages to fulfill the 1D PD control loop. First it senses distance from the center, before determining the rate of change of said distance. Then it runs the loop with those observed values in conjunction with the user input control gains. When it detects no deadpixels between the center of the tag and frame, it sends zeros to the motor and stops it. The same goes for when it does not detect a tag itself.</p>
+<p><strong>What does your code do if no tag is detected?</strong></p>
+<p>Sends no command to the motor, very helpful in setting up the system without it scampering off.</p>
+<p><strong>Can you make it overshoot the center spot and come back (spring loaded)?</strong></p>
+<p>Yes! We had to really crank the Kp gain to make this happen, but it is quite funny watching it oscillate.</p>
+<h2>Reflection questions</h2>
+<p><strong>What we learned:</strong> How powerful visual ID is and how well it can be used to control robotics.</p>
+<p><strong>What we are most proud of:</strong> The car can very quickly stop directly in the center of the frame in both drive modes.</p>
+<p><strong>What took a while (was tough):</strong> The windows to iPhone connection was incredibly tricky to navigate, Apple does not like separate OSs.</p>
+  </div>
+  
+  <nav class="pager wrap">
+    <a class="pager-prev" href="me193-whistling-world-cup.html"><span class="label">← Previous</span>Whistling World Cup</a>
+    <a class="pager-next" href="me193-pose-race.html"><span class="label">Next →</span>Pose Race</a>
+  </nav>
+</article>
+
+</main>
+<footer class="foot">
+  <div class="foot-grid">
+    <div><span class="label">Contact</span><a href="mailto:luca.lodewick@tufts.edu">luca.lodewick@tufts.edu</a></div>
+    <div><span class="label">Location</span>Medford, MA | Brooklyn, NY</div>
+    <div><span class="label">Elsewhere</span><a href="https://www.linkedin.com/in/lucalodewick/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/Lucalo44" target="_blank" rel="noopener">GitHub</a></div>
+  </div>
+  <p class="foot-note">© 2026 Luca Lodewick · Also in: <a href="../retro/index.html">Retro Aqua</a> · <a href="../web1/index.html">Web 1.0</a></p>
+</footer>
+<div class="lightbox" hidden><img alt=""><button aria-label="Close">×</button></div>
+<script src="../site.js"></script>
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-matlab.min.js"></script>
+
+
+</body>
+</html>

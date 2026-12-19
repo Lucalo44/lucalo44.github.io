@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Little Ping Pong, Luca Lodewick</title>
+<meta name="description" content="Virtual ping pong with a LEGO Double Motor as the paddle, AprilTag opponents and pose-checked strokes.">
+<link rel="icon" href="../../assets/site/headshot.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Nunito+Sans:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css">
+
+</head>
+<body class="page-project">
+<div class="sky" aria-hidden="true"><span class="b b1"></span><span class="b b2"></span><span class="b b3"></span><span class="b b4"></span><span class="b b5"></span><span class="hill"></span></div>
+<header class="menubar">
+  <a class="menubar-name" href="../index.html"><img src="../../assets/site/headshot.webp" alt="">Luca Lodewick</a>
+  <nav class="dock">
+    <a class="pill" href="../index.html">Home</a>
+    <a class="pill" href="../engineering.html">Engineering</a>
+    <a class="pill" href="../music.html">Music</a>
+    <a class="pill" href="../../assets/site/Luca_Lodewick_Resume.pdf" target="_blank" rel="noopener">Resume</a>
+  </nav>
+</header>
+<main class="desk">
+
+<p class="crumbs"><a class="aqua grey small" href="me193.html">‹ ME193</a></p>
+<div class="proj">
+  <section class="win proj-win"><div class="titlebar"><span class="lights"><i></i><i></i><i></i></span><span class="wtitle">A Little Ping Pong</span></div><div class="win-body">
+    <div class="proj-cover" style="background-image:url('../../assets/me193/pingpong-title.webp')"></div>
+    <p class="sub-label">Midterm 1 · LEGO Paddle Pong</p><h1 class="proj-title">A Little Ping Pong</h1>
+    <p class="proj-desc">Virtual ping pong with a LEGO Double Motor as the paddle, AprilTag opponents and pose-checked strokes.</p>
+    <div class="prose"><h2>Setup</h2>
+<p>The touchstone for this project was the Wii, specifically the feeling of Wii Tennis. Creating immersive gameplay that not only allowed maximal user input but also engaging graphical and gameplay elements was of utmost importance. To do so, the full suite of our learning to this point was implemented. The game itself follows the rules of pingpong where each game is played to eleven in a best-of-three series. The opponents, triggered by AprilTag detection, ramp up in both accuracy and speed, making for a variable challenge. The game tracks ball speed and spin, letting the virtual opponent make a return shot appropriate for the selected difficulty (see code for specific physics and AI modeling). Most importantly, the user inputs have three varieties ramping in complexity:</p>
+<p><strong>Keyboard control:</strong> Uses timed keystrokes to input spin, speed and height.</p>
+<p><strong>Paddle control:</strong> Uses the double motor's IMU to translate sharp accelerations to swing timing and speed, while reading orientation to decide on spin and direction. The specifics of what is considered a swing are trained off user inputs where the IMU’s raw data is labeled according to the multiple classes of swing input.</p>
+<p><strong>Paddle + Camera:</strong> Mediapipe’s body tracking spine is given a head in the form of three classes, forehand, backhand and idle (these orientations can be swapped based on handedness.) When trained, the game checks incoming strokes to match the required side, causing a miss if not matching accordingly. The paddle physics are retained, however the implementation of pose tracking requires more precision in terms of height as the paddle does not automatically move to the ball in this mode.</p>
+<p>Graphically, the game is loosely based on Rockstar Games’ “Table Tennis”. This is the inspiration for the different ball trail colors depending on spin input, as well as the lighting.</p>
+<h2>Code</h2>
+<p>This project required a lot of scripts, all of which can be found on my GitHub. I will highlight the main scripts that are required to run the game on a new machine here. The training scripts are required, as is <code>main.py</code>. The rest are interesting parts of the machine worth sharing.</p>
+<a class="linkcard" href="https://github.com/Lucalo44/ME193-Code/tree/main/PingPong" target="_blank" rel="noopener"><span class="linkcard-kind">Code</span><span class="linkcard-name">ME193-Code/PingPong</span></a>
+<h2>Results</h2>
+<p>As can be seen in the video, the program can read AprilTags, connect to a LegoMotor and accurately referee a game of ping pong against an opponent.</p>
+<h2>Extra Experimental</h2>
+<p>As an extra competitive person, I wanted to see how good I really am. To do so, I played game after game against all three of the difficulties, saving all swing data each time. This resulted in a fourth opponent… me! Outfitted in jeans and sporting a stylishly long hairdo, this opponent mimics my tendencies - good and bad - and provides a unique challenge to this ping pong.</p>
+<h2>Questions</h2>
+<p><strong>Describe the policy - how does it make decisions?</strong></p>
+<p>The game makes decisions in two categories:</p>
+<ol>
+<li>The main game script reads swing inputs and decides how they should affect the game state. Wrong-handed inputs due to camera tracking or paddle data will result in a miss, as will late and early impulses sensed by the paddle's accelerometer. Successful hits will read the paddle orientation to determine spin and strike energy.</li>
+<li>The opponent will then make a response based on the selected difficulty and incoming shot data. Harder opponents get to shots quicker and return with more ferocity, while slower ones are easier to beat and lob easy returns back over the net.</li>
+</ol>
+<p><strong>What are the potential limitations of your game?</strong></p>
+<p>The IMU, and by extension the trained player data, are not perfect. Being mostly trained off my play patterns, players who do not mimic my movements have trouble with correct detection. As there is no way to track the Lego Motor in space itself, there is some trouble when a player times a shot correctly, but does not follow the standard shot poses or swing shapes.</p>
+<p><strong>What different AI/ML algorithms did you use and in two sentences or less how do they work?</strong></p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Where</th>
+<th>How it works</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>MediaPipe pose landmarker</strong> (BlazePose CNN)</td>
+<td>camera stroke check, arm tracking, photo cut-outs</td>
+<td>A neural network first finds the person, then predicts 33 body joints and a person mask.</td>
+</tr>
+<tr>
+<td><strong>k-nearest neighbours</strong> (k = 5)</td>
+<td>forehand / backhand / ready from your pose</td>
+<td>Each camera frame's joint positions are compared with every stored training pose, and the 5 closest vote on the label. Left-handed poses are mirrored so everyone shares one dataset.</td>
+</tr>
+<tr>
+<td><strong>Logistic regression</strong> (L2-regularised, fitted by iteratively reweighted least squares)</td>
+<td>paddle forehand/backhand, topspin vs backspin, sidespin</td>
+<td>It learns a weighted sum of paddle readings at the moment of the strike, squashed into a 0–1 probability. Game swings are weighted by how recent they are.</td>
+</tr>
+<tr>
+<td><strong>Single-feature threshold rule</strong></td>
+<td>fallback for the same decisions</td>
+<td>It picks the one paddle reading that best separates the two classes and splits halfway between their averages.</td>
+</tr>
+<tr>
+<td><strong>Leave-one-out and leave-one-player-out cross-validation</strong></td>
+<td>choosing between models, pooling players</td>
+<td>Each swing (or each player) is predicted by a model trained without it, giving an honest accuracy estimate. The better-scoring model is used.</td>
+</tr>
+<tr>
+<td><strong>Threshold-based swing detection with sensor fusion</strong></td>
+<td>detecting swings and serve tosses</td>
+<td>The motor's own orientation readings are used to remove gravity from the accelerometer. A swing is a coincident spike in acceleration and rotation, timed at its rotation peak.</td>
+</tr>
+<tr>
+<td><strong>Kernel-weighted resampling (imitation learning)</strong></td>
+<td>LUCA's shots and serves</td>
+<td>It copies a randomly drawn real shot of yours, weighted towards balls similar to the current one and towards recent sessions.</td>
+</tr>
+<tr>
+<td><strong>Probabilistic opponent model</strong></td>
+<td>the standard computer opponent</td>
+<td>It forward-simulates the ball with the physics engine to plan where to move. It misses with a probability that rises with your ball's speed and spin.</td>
+</tr>
+<tr>
+<td><strong>AprilTag detection</strong> (OpenCV ArUco)</td>
+<td>choosing the opponent</td>
+<td>It finds square black-and-white markers in the camera image and reads their ID from the grid pattern. A tag has to be seen for several frames before it counts.</td>
+</tr>
+</tbody>
+</table>
+<h2>Reflection questions</h2>
+<p><strong>What we learned:</strong> How powerful the IMU housed in the double motor is + how good I am at the virtual ping pong I created</p>
+<p><strong>What we are most proud of:</strong> The custom player-trained mode and engaging gameplay really impressed me by the end of development.</p>
+<p><strong>What took a while (was tough):</strong> Making the IMU tracking realistic but forgiving and consistent was a balance that took many many iterations.</p>
+<p><strong>Most spectacular failure:</strong> I have found myself trapped in too many games against myself in ping pong, which is a bit antithetical to the completion of the project.</p></div>
+    
+  </div></section>
+  <aside class="info-panel">
+    <section class="win mini"><div class="titlebar"><span class="lights"><i></i><i></i><i></i></span><span class="wtitle">Get Info</span></div><div class="win-body">
+      <dl>
+        <dt>Created</dt><dd><time datetime="2026-10-13">October 13, 2026</time></dd>
+        
+        <dt>Kind</dt><dd><a href="../engineering.html">Engineering</a></dd>
+        <dt>Tags</dt><dd><ul class="tags"><li>Python</li><li>Machine Learning</li><li>Programming</li></ul></dd>
+      </dl>
+      <div class="navbtns">
+        <a class="aqua small" href="me193-impenetrable-safe.html" title="The Impenetrable Safe">‹ Previous</a>
+        <a class="aqua small" href="me193-navigation.html" title="Campus Navigation">Next ›</a>
+      </div>
+    </div></section>
+  </aside>
+</div>
+
+</main>
+<footer class="status">
+  <span><a href="mailto:luca.lodewick@tufts.edu">luca.lodewick@tufts.edu</a></span>
+  <span>Medford, MA | Brooklyn, NY</span>
+  <span>Also in: <a href="../../index.html">Clean</a> · <a href="../../web1/index.html">Web 1.0</a></span>
+  <span><a href="https://www.linkedin.com/in/lucalodewick/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/Lucalo44" target="_blank" rel="noopener">GitHub</a></span>
+</footer>
+<div class="lightbox" hidden><img alt=""><button aria-label="Close">×</button></div>
+<script src="../site.js"></script>
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-matlab.min.js"></script>
+
+
+</body>
+</html>

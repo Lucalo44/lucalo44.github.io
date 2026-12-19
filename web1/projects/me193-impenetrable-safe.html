@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Impenetrable Safe, Luca Lodewick</title>
+<meta name="description" content="A three-step lock that reads finger counts and spoken digits with two CNNs trained from scratch.">
+<link rel="icon" href="../../assets/site/headshot.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css">
+
+</head>
+<body class="page-project">
+<header class="bar">
+  <a class="logo" href="../index.html"><span class="star">★</span><span class="logo-text">Luca Lodewick</span></a>
+  <nav class="btns">
+    <a class="bevel" href="../engineering.html">ENGINEERING</a>
+    <a class="bevel" href="../music.html">MUSIC</a>
+    <a class="bevel" href="../index.html#about">ABOUT</a>
+    <a class="bevel" href="../../assets/site/Luca_Lodewick_Resume.pdf" target="_blank" rel="noopener">RESUME</a>
+    <a class="bevel stop" href="mailto:luca.lodewick@tufts.edu">CONTACT</a>
+  </nav>
+</header>
+<main class="desk">
+
+<section class="win project"><div class="titlebar"><span class="num">Midterm 2</span><b>The Impenetrable Safe</b> <span class="sub"></span><span class="ctl"><i>_</i><i>□</i><i>×</i></span></div><div class="win-body">
+  <p class="crumbs"><a href="../index.html">Portfolio</a> / <a href="../engineering.html">Engineering</a> / <a href="me193.html">ME193</a></p>
+  <p class="sub-label">Midterm 2 · Hand Safe</p><h1 class="proj-title">The Impenetrable Safe</h1>
+  <p class="proj-desc">A three-step lock that reads finger counts and spoken digits with two CNNs trained from scratch.</p>
+  <table class="spec spec-row">
+    <tr><th>Created</th><td><time datetime="2026-11-10">November 10, 2026</time></td></tr><tr><th>Class</th><td><a href="me193.html">ME193 · Special Topics: AI in Mobile Robots</a></td></tr>
+    
+    <tr><th>Tags</th><td><span class="tagbox">Python</span> <span class="tagbox">Machine Learning</span> <span class="tagbox">Electronics</span> </td></tr>
+  </table>
+  
+  <div class="inset prose"><p>If I am able to get my hands on a second UNOq, I can very easily make this function. However, I have tried everything under the sun to fix this and it just has not worked out.</p>
+<h2>Hand Safe</h2>
+<p>To follow the interactive pingpong midterm I wanted a safe that read a code from my hands and my voice, with every net trained from scratch in PyTorch. On button press a user is prompted to enter three numbers from 1 to 5, each held up to a USB webcam or said into its mic.</p>
+<figure><img src="../../assets/me193/Safe_notion_media_fig-pipeline.webp" alt="" loading="lazy"></figure>
+
+<h2>The build</h2>
+<p>I built the safe as a virtual window on my laptop before touching the board. To gather hand data, I wrote <code>collect_data.py</code> to save labeled webcam crops. This did not go well at first. I recorded each number in two different rooms, and only "2" was filmed in front of a beige wall. The net learned the wall instead of the fingers and scored 0.9% on validation. Re-recording every number in every spot fixed it, for about 900 crops per label across four sessions.</p>
+<figure><img src="../../assets/me193/Safe_notion_media_fig-data.webp" alt="" loading="lazy"></figure>
+
+<p>For voice, a level trigger cuts a 1s clip around each word. <code>audio.py</code> turns it into a log-mel spectrogram with an STFT I wrote in numpy.</p>
+<figure><img src="../../assets/me193/Safe_notion_media_fig-voice.webp" alt="" loading="lazy"></figure>
+
+<p>Moving to the UNO Q was the hard part. Its Cortex-A53s need 95ms per frame, against 2ms on my MacBook. My first upload streamed at 6fps and kept breaking holds. Moving the camera, voice net and stream onto separate threads fixed it. The webcam mic also booted at +24dB under Linux, so I forced it to 50% and made the trigger follow the room's noise floor. The button on D2 uses the internal pull-up, and the servo on D9 gets hand-written 1–2ms pulses instead of <code>Servo.h</code>.</p>
+<figure><img src="../../assets/me193/Safe_notion_media_fig-board-vs-laptop.webp" alt="" loading="lazy"></figure>
+
+<h2>Abstract</h2>
+<p>Two small CNNs read finger counts and spoken digits for a three-step lock on an Arduino UNO Q.</p>
+<h2>Methods</h2>
+<p>GestureNet in <code>models.py</code> has 294,774 weights. A 96×96 RGB crop passes through four blocks of two 3×3 convolutions with batch norm and ReLU, each ending in a 2×2 max pool. Channels grow from 16 to 128 while the image shrinks to 6×6. Global average pooling and one linear layer produce six scores: none, or 1 through 5. VoiceNet is the same stack fed a 40×98 log-mel spectrogram. <code>train.py</code> runs AdamW with a one-cycle schedule for 30 epochs with fresh rotation, lighting and color jitter.</p>
+<figure><img src="../../assets/me193/Safe_notion_media_fig-cnn.webp" alt="" loading="lazy"></figure>
+
+<p>The lock policy lives in <code>run_safe.py</code>:</p>
+<ol>
+<li>Nothing happens until the button is pressed.</li>
+<li>Each frame votes for its top label at ≥50% confidence. Votes build that digit's credit and drain the others at half rate. The first digit to reach 3s is confirmed.</li>
+<li>A spoken digit counts at ≥70% confidence.</li>
+<li>The three steps and their hand/voice pattern are checked against a salted hash. A match opens the servo for 6s, and three misses lock the keypad for 30s.</li>
+</ol>
+<figure><img src="../../assets/me193/Safe_notion_media_fig-hold.webp" alt="" loading="lazy"></figure>
+
+<h2>Results</h2>
+<p>GestureNet scores 91.9% on held-out frames. VoiceNet scores 94.8% on 58 held-out clips. On the board, the hand net runs at about 15fps.</p>
+<h2>Error</h2>
+<p>The weakest pair is a 3 read as a 2 (29 of 180), partly because I wasn't consistent about which three fingers I used. Other limits:</p>
+<ul>
+<li>The hand data came from a desk, not from the webcam's spot inside the safe.</li>
+<li>Each spoken word has only 50 clips from one sitting.</li>
+<li>Anyone watching can copy the code, since the palm-crease and speaker checks aren't trained yet.</li>
+<li>Nothing checks liveness, so a photo or recording could pass.</li>
+</ul>
+<figure><img src="../../assets/me193/Safe_notion_media_fig-confusion.webp" alt="" loading="lazy"></figure>
+
+<h2>Conclusions</h2>
+<p>Small from-scratch CNNs are accurate enough for a lock once the data covers every setup.</p>
+<h2>Reflection questions</h2>
+<p><strong>What we learned:</strong> Neural Nets can be simplified easily, if you understand the mechanics. I do feel like I can trace the decision from input to output much better after this assignment.</p>
+<p><strong>What we are most proud of:</strong> My net works rather well on a variety of backgrounds and light levels. That's what I get for all my hard-earned data entry.</p>
+<p><strong>What took a while (was tough):</strong> Collecting said data was very difficult, I spent a long time walking around in random places recording my hands and voice. It works well though!</p>
+<p><strong>Most spectacular failure:</strong> The UNOq is now flat-out broken. I do believe I have troubleshot to the end of the road, and the ability to pass data to or activate the microcontroller is no longer possible. Maybe it will work in a week, but there is a good likelihood I need a new one.</p>
+<p>I scared my SMFA friend who had accompanied me to NOLOP with my focus (stress at things not working). She has since forgiven me.</p></div>
+  
+  <nav class="pager">
+    <a class="bevel" href="me193-ground-control.html">◀ Previous: Ground Control</a>
+    <a class="bevel" href="me193-ping-pong.html">Next: A Little Ping Pong ▶</a>
+  </nav>
+</div></section>
+
+</main>
+<footer class="foot">
+  <div class="win"><div class="titlebar"><b>Contact</b> <span class="sub">where to find me</span><span class="ctl"><i>_</i><i>□</i><i>×</i></span></div>
+  <div class="foot-grid">
+    <div class="inset"><span class="label">Contact</span><a href="mailto:luca.lodewick@tufts.edu">luca.lodewick@tufts.edu</a></div>
+    <div class="inset"><span class="label">Location</span>Medford, MA | Brooklyn, NY</div>
+    <div class="inset"><span class="label">Elsewhere</span><a href="https://www.linkedin.com/in/lucalodewick/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/Lucalo44" target="_blank" rel="noopener">GitHub</a></div>
+  </div></div>
+  <div class="viewbar"><span>view</span><a href="../../index.html">Clean</a><a href="../../retro/index.html">Retro Aqua</a><a class="on" href="../../web1/index.html">Web 1.0</a></div>
+</footer>
+<div class="lightbox" hidden><img alt=""><button aria-label="Close">×</button></div>
+<script src="../site.js"></script>
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-matlab.min.js"></script>
+
+
+</body>
+</html>

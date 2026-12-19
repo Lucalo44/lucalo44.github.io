@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sumo Wrestling Robot, Luca Lodewick</title>
+<meta name="description" content="A flipper-armed sumo bot with limit switches, a color sensor and LEGO joystick control.">
+<link rel="icon" href="../assets/site/headshot.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Serif:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+
+
+
+
+</head>
+<body class="page-project">
+<header class="topbar">
+  <a class="mark" href="../index.html"><span class="mark-box">LL</span><span class="mark-name">Luca Lodewick</span></a>
+  <nav>
+    <a href="../engineering.html">Engineering</a>
+    <a href="../music.html">Music</a>
+    <a href="../index.html#about">About</a>
+    <a href="../assets/site/Luca_Lodewick_Resume.pdf" target="_blank" rel="noopener">Resume</a>
+  </nav>
+</header>
+<main>
+
+<article class="project">
+  <header class="proj-head wrap">
+    <p class="crumbs"><a href="../index.html">Portfolio</a> / <a href="../engineering.html">Engineering</a> / <a href="me193.html">ME193</a></p>
+    <p class="eyebrow sub-label">HW 5</p>
+    <h1>Sumo Wrestling Robot</h1>
+    <p class="proj-desc">A flipper-armed sumo bot with limit switches, a color sensor and LEGO joystick control.</p>
+    <dl class="spec spec-row">
+      <div><dt>Class</dt><dd><a href="me193.html">ME193</a></dd></div>
+      <div><dt>Group Members</dt><dd>Luca &amp; Courtland</dd></div>
+      <div class="spec-tags"><dt>Tags</dt><dd><ul class="tags"><li>Electronics</li><li>Fabrication</li><li>Programming</li></ul></dd></div>
+    </dl>
+  </header>
+  
+  <div class="prose wrap-narrow">
+    <figure><img src="../assets/me193/sumo-robot.webp" alt="" loading="lazy"></figure>
+
+<h2>This is what we did</h2>
+<p>Our robot is an acrylic chassis that we used double sided tape to mount parts to. Our controls use the Lego joystick which communicates to the Arduino using MQTT. The Arduino powers the motors and is connected to the limit switches. The limit switches, when depressed initiate the flipper via the Arduino communicating back to the Lego double motor via MQTT. The flipper is the Lego protrusion off the front of the robot which attempts to lift the competitor off their wheels. We also used the Lego color sensor to sense if the robot is being pushed back out of the circle. When the sensor detects blue tape, the robot jolts forward in an effort to reenter the circle.</p>
+<a class="linkcard" href="https://github.com/Lucalo44/ME193-Code/tree/main/sumo%20wrestling" target="_blank" rel="noopener"><span class="linkcard-kind">Code</span><span class="linkcard-name">ME193-Code/sumo wrestling</span></a>
+  </div>
+  
+  <nav class="pager wrap">
+    <a class="pager-prev" href="me193-gait-identifier.html"><span class="label">← Previous</span>Gait Identifier</a>
+    <a class="pager-next" href="me193-door-to-door.html"><span class="label">Next →</span>Door-to-door Service</a>
+  </nav>
+</article>
+
+</main>
+<footer class="foot">
+  <div class="foot-grid">
+    <div><span class="label">Contact</span><a href="mailto:luca.lodewick@tufts.edu">luca.lodewick@tufts.edu</a></div>
+    <div><span class="label">Location</span>Medford, MA | Brooklyn, NY</div>
+    <div><span class="label">Elsewhere</span><a href="https://www.linkedin.com/in/lucalodewick/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/Lucalo44" target="_blank" rel="noopener">GitHub</a></div>
+  </div>
+  <p class="foot-note">© 2026 Luca Lodewick · Also in: <a href="../retro/index.html">Retro Aqua</a> · <a href="../web1/index.html">Web 1.0</a></p>
+</footer>
+<div class="lightbox" hidden><img alt=""><button aria-label="Close">×</button></div>
+<script src="../site.js"></script>
+
+
+
+
+</body>
+</html>

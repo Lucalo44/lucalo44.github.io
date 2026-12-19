@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Door-to-door Service, Luca Lodewick</title>
+<meta name="description" content="A YOLO model finds a LEGO minifigure and a PD controller parks a car on it.">
+<link rel="icon" href="../../assets/site/headshot.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+
+
+
+
+</head>
+<body class="page-project">
+<header class="bar">
+  <a class="logo" href="../index.html"><span class="star">★</span><span class="logo-text">Luca Lodewick</span></a>
+  <nav class="btns">
+    <a class="bevel" href="../engineering.html">ENGINEERING</a>
+    <a class="bevel" href="../music.html">MUSIC</a>
+    <a class="bevel" href="../index.html#about">ABOUT</a>
+    <a class="bevel" href="../../assets/site/Luca_Lodewick_Resume.pdf" target="_blank" rel="noopener">RESUME</a>
+    <a class="bevel stop" href="mailto:luca.lodewick@tufts.edu">CONTACT</a>
+  </nav>
+</header>
+<main class="desk">
+
+<section class="win project"><div class="titlebar"><span class="num">HW 4</span><b>Door-to-door Service</b> <span class="sub"></span><span class="ctl"><i>_</i><i>□</i><i>×</i></span></div><div class="win-body">
+  <p class="crumbs"><a href="../index.html">Portfolio</a> / <a href="../engineering.html">Engineering</a> / <a href="me193.html">ME193</a></p>
+  <p class="sub-label">HW 4</p><h1 class="proj-title">Door-to-door Service</h1>
+  <p class="proj-desc">A YOLO model finds a LEGO minifigure and a PD controller parks a car on it.</p>
+  <table class="spec spec-row">
+    <tr><th>Created</th><td><time datetime="2026-10-06">October 6, 2026</time></td></tr><tr><th>Class</th><td><a href="me193.html">ME193 · Special Topics: AI in Mobile Robots</a></td></tr>
+    <tr><th>Group Members</th><td>Luca &amp; Mohammed</td></tr>
+    <tr><th>Tags</th><td><span class="tagbox">Python</span> <span class="tagbox">Machine Learning</span> <span class="tagbox">Electronics</span> </td></tr>
+  </table>
+  
+  <div class="inset prose"><blockquote>
+<p>Train a YOLO model to find a green LEGO minifigure in the laptop camera, send its position over MQTT, and have an Arduino UNO Q show the position on its LED matrix and drive a DC-motor car until the minifigure reaches the center of the screen.</p>
+</blockquote>
+<figure><img src="../../assets/me193/d2d-car.webp" alt="" loading="lazy"></figure>
+
+<h2>This is what we did</h2>
+<p>We took 120 photos of a green and a blue LEGO minifigure, labeled them with bounding boxes, and fine-tuned a YOLOv8 nano model to detect both colors. A Python script runs the model on the live laptop camera feed, finds each minifig's position in every frame, and publishes it as JSON over MQTT. An Arduino UNO Q subscribes, scales the position onto its 13×8 LED matrix, and lights a blue dot where the minifig is in the camera image. For the driving part, we built a two-wheel car with TT motors driven by a Cytron Maker Drive and controlled by the UNO Q. We trained a second YOLO model on the green minifig only and used it to drive the car forward or backward until the minifig reaches the center of the screen.</p>
+<h3>Detecting both minifigs</h3>
+<figure><img src="../../assets/me193/d2d-detect.webp" alt="Our two-class model detecting the green and blue minifigs at the same time, each with its class and confidence score." loading="lazy"><figcaption>Our two-class model detecting the green and blue minifigs at the same time, each with its class and confidence score.</figcaption></figure>
+
+<h3>The LED following the minifig, and the car driving to center</h3>
+<div class="cols"><div class="col"><figure><img src="../../assets/me193/d2d-led.webp" alt="As the green minifig moves in front of the camera, the UNO Q&#x27;s LED matrix lights a dot at the matching scaled position." loading="lazy"><figcaption>As the green minifig moves in front of the camera, the UNO Q&#x27;s LED matrix lights a dot at the matching scaled position.</figcaption></figure></div><div class="col"><figure><img src="../../assets/me193/d2d-drive.webp" alt="The camera tracks the green minifig on the car, and the car drives until the minifig reaches the center of the screen." loading="lazy"><figcaption>The camera tracks the green minifig on the car, and the car drives until the minifig reaches the center of the screen.</figcaption></figure></div></div>
+
+<figure><img src="../../assets/me193/d2d-gains.webp" alt="User interface for live gain tuning." loading="lazy"><figcaption>User interface for live gain tuning.</figcaption></figure>
+
+<a class="linkcard" href="https://github.com/Lucalo44/ME193-Code/tree/main/Door2Door" target="_blank" rel="noopener"><span class="linkcard-kind">Code</span><span class="linkcard-name">ME193-Code/Door2Door</span></a>
+<h2>Assignment Questions</h2>
+<p><strong>Describe the policy - how does it make decisions?</strong></p>
+<p>The camera stays still and watches the car, which carries the green minifig as its marker. Every frame, YOLO finds the minifig, ignores anything under 0.5 confidence, and keeps only the most confident box. The box's center is smoothed with a low-pass filter because YOLO's box jitters a few pixels even when nothing moves, which would otherwise make the car twitch.</p>
+<p>A PD controller on the laptop makes the decision. The error is the distance in pixels between the minifig and the center line of the screen. Within 20 pixels, the car stops. Otherwise, the speed is Kp × error plus Kd × the error's rate of change, with the sign deciding forward or backward. We started at Kp = 1.2 and Kd = 0.15 and tuned them live with sliders. The speed is scaled by the minifig's box width (farther away means faster), capped at 80 out of 255, limited to changing by 15 per update so it ramps smoothly, and sent in 150 ms bursts so the car doesn't overshoot between camera updates.</p>
+<p>There's no steering. Both motors get the same speed, with the right one's sign flipped because it's mounted mirrored. The speeds are sent with the position over MQTT up to 10 times a second. The UNO Q applies them as-is and draws the minifig's position on the LED matrix using col = x / w × 13 and row = y / h × 8.</p>
+<p><strong>What does your code do if no mini figure is detected?</strong></p>
+<p>On the laptop, nothing is published; the controller resets its memory so it starts fresh when the minifig reappears, and the video window shows "no minifig detected".</p>
+<p>On the UNO Q, if no message arrives for 0.75 seconds, it hard-stops both motors. This also covers the laptop crashing, MQTT dropping, or the camera freezing, because we decided the car should never keep driving on old information. The LED matrix keeps showing the last known position, shrinking from a 3×3 block to a single dot so you can tell the reading is stale.</p>
+<p><strong>How good is your model? Can you confuse it? If so, how (different color mini figure etc)?</strong></p>
+<p>Both of our models scored very well. The two-class model (green and blue) reached 0.991 precision, 1.0 recall, and 0.995 mAP50 on 24 validation images. The green-only model that drives the car reached 1.0 precision, 0.997 recall, and 0.995 mAP50 on 27 validation images. In live testing, the two-class model found both minifigs at once and ignored the blue chairs in the background, even though they're nearly the same color as the blue minifig.</p>
+<p>The driving model is easy to confuse, though: it has only one class, so it can't tell colors apart. If a blue minifig or a second green one enters the frame, the car follows whichever detection is most confident, which may not be the car. Roboflow's auto-labeler also marked a green minifig in a photo that had none, which shows how similar shapes and colors can fool a detector. Since all our photos were taken on the same table in the same lighting, those near-perfect scores likely wouldn't hold with very different backgrounds or lighting.</p>
+<h2>Reflection Questions</h2>
+<p><strong>What we learned:</strong> We learned how to build an object-detection model from scratch: taking photos, labeling every minifig, splitting the data into training, validation, and test sets, and fine-tuning YOLO on a laptop. It was surprising how far a pretrained model gets you, since about 100 photos were enough for near-perfect detection.</p>
+<p>The bigger lesson was on the control side. A camera is a noisy, slow sensor: YOLO's box jitters a little every frame, and by the time a command travels over MQTT and the motors react, the car has already moved. We learned that tuning the gains isn't enough on its own. You have to deal with the noise and the delay too.</p>
+<p><strong>What we are most proud of:</strong> Seeing the whole pipeline finally work end to end. The camera finds the minifig, YOLO sends its position over MQTT, the UNO Q lights up the dot on its LED matrix, and the car drives itself to the center of the screen and stops. Each piece took its own debugging, so watching them all work together in real time was the best moment of the project.</p>
+<p><strong>What took a while (was tough):</strong> Getting the car to actually stop at the center. Once it stopped overshooting, it would reach the center but keep rocking left and right across the line instead of settling. Part of the problem was that YOLO's box never sits perfectly still, so the controller kept seeing tiny errors and kept correcting them. Smoothing the detected position, adding a deadzone around the center, and tuning the derivative term finally got it to settle and stop.</p>
+<p>MQTT also cost us time early on. Our detector said it was publishing, but nothing arrived. A small test script showed that the free public broker we started with accepted our connection but wasn't delivering any messages, so we switched everything over to a different public broker, and it worked right away.</p>
+<p><strong>Most spectacular failure:</strong> The first time the controller ran, the car didn't park. It shot straight past the center and drove right out of the camera's view. Once the camera lost the minifig, the car had no idea where it was. We capped the top speed, made the speed ramp up gradually instead of jumping, and sent commands in short bursts so the car couldn't build up momentum between camera updates. After a lot of rounds of fixing and testing, it finally drove to the center and stopped. Also, a motor controller went up in flames at our kitchen table.</p></div>
+  
+  <nav class="pager">
+    <a class="bevel" href="me193-sumo.html">◀ Previous: Sumo Wrestling Robot</a>
+    <a class="bevel" href="me193-whistling-world-cup.html">Next: Whistling World Cup ▶</a>
+  </nav>
+</div></section>
+
+</main>
+<footer class="foot">
+  <div class="win"><div class="titlebar"><b>Contact</b> <span class="sub">where to find me</span><span class="ctl"><i>_</i><i>□</i><i>×</i></span></div>
+  <div class="foot-grid">
+    <div class="inset"><span class="label">Contact</span><a href="mailto:luca.lodewick@tufts.edu">luca.lodewick@tufts.edu</a></div>
+    <div class="inset"><span class="label">Location</span>Medford, MA | Brooklyn, NY</div>
+    <div class="inset"><span class="label">Elsewhere</span><a href="https://www.linkedin.com/in/lucalodewick/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/Lucalo44" target="_blank" rel="noopener">GitHub</a></div>
+  </div></div>
+  <div class="viewbar"><span>view</span><a href="../../index.html">Clean</a><a href="../../retro/index.html">Retro Aqua</a><a class="on" href="../../web1/index.html">Web 1.0</a></div>
+</footer>
+<div class="lightbox" hidden><img alt=""><button aria-label="Close">×</button></div>
+<script src="../site.js"></script>
+
+
+
+
+</body>
+</html>

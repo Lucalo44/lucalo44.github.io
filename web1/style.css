@@ -148,3 +148,12 @@ a:visited{color:#551a8b}
   .pdf{height:480px}
   .foot{padding:0 10px}
 }
+.sub-h{font:700 28px var(--serif);color:#00008b;text-decoration:underline;margin:24px 0 12px}
+.sub-label{margin:0 0 4px;font:700 14px var(--mono);color:#c00}
+.prose figure.anim video{width:100%;height:auto;border:2px solid #000;background:#fff}
+.prose table{width:100%;border-collapse:collapse;margin:18px 0;font-size:15px;line-height:1.4;border:2px solid #000}
+.prose th,.prose td{text-align:left;vertical-align:top;padding:7px 9px;border:1px solid #888}
+.prose th{background:var(--navy);color:#fff;font:700 14px var(--sans)}
+.prose td code,.prose p code,.prose li code{font:.9em var(--mono);background:#ffffe0;padding:0 3px}
+.prose pre code{background:none;padding:0}
+@media (max-width:760px){.prose table{display:block;overflow-x:auto}}

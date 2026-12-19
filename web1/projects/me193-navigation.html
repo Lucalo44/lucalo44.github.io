@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campus Navigation, Luca Lodewick</title>
+<meta name="description" content="An ankle-worn UNO Q that walks you from the classroom to the Nolop Makerspace with no GPS.">
+<link rel="icon" href="../../assets/site/headshot.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+
+
+
+
+</head>
+<body class="page-project">
+<header class="bar">
+  <a class="logo" href="../index.html"><span class="star">★</span><span class="logo-text">Luca Lodewick</span></a>
+  <nav class="btns">
+    <a class="bevel" href="../engineering.html">ENGINEERING</a>
+    <a class="bevel" href="../music.html">MUSIC</a>
+    <a class="bevel" href="../index.html#about">ABOUT</a>
+    <a class="bevel" href="../../assets/site/Luca_Lodewick_Resume.pdf" target="_blank" rel="noopener">RESUME</a>
+    <a class="bevel stop" href="mailto:luca.lodewick@tufts.edu">CONTACT</a>
+  </nav>
+</header>
+<main class="desk">
+
+<section class="win project"><div class="titlebar"><span class="num">HW 9</span><b>Campus Navigation</b> <span class="sub"></span><span class="ctl"><i>_</i><i>□</i><i>×</i></span></div><div class="win-body">
+  <p class="crumbs"><a href="../index.html">Portfolio</a> / <a href="../engineering.html">Engineering</a> / <a href="me193.html">ME193</a></p>
+  <p class="sub-label">HW 9 · Behavior cloning</p><h1 class="proj-title">Campus Navigation</h1>
+  <p class="proj-desc">An ankle-worn UNO Q that walks you from the classroom to the Nolop Makerspace with no GPS.</p>
+  <table class="spec spec-row">
+    <tr><th>Created</th><td><time datetime="2026-11-24">November 24, 2026</time></td></tr><tr><th>Class</th><td><a href="me193.html">ME193 · Special Topics: AI in Mobile Robots</a></td></tr>
+    <tr><th>Group Members</th><td>Rafae &amp; Luca</td></tr>
+    <tr><th>Tags</th><td><span class="tagbox">Python</span> <span class="tagbox">Machine Learning</span> <span class="tagbox">Electronics</span> </td></tr>
+  </table>
+  
+  <div class="inset prose"><div class="cols"><div class="col"><figure><img src="../../assets/me193/nav-phone.webp" alt="The guided run: the phone calls each turn on the way to Nolop." loading="lazy"><figcaption>The guided run: the phone calls each turn on the way to Nolop.</figcaption></figure></div><div class="col"><figure><img src="../../assets/me193/nav-recording.webp" alt="Recording the fourth demo walk." loading="lazy"><figcaption>Recording the fourth demo walk.</figcaption></figure></div><div class="col"><figure><img src="../../assets/me193/nav-home.webp" alt="The home screen, with the route trained and the radio playing." loading="lazy"><figcaption>The home screen, with the route trained and the radio playing.</figcaption></figure></div></div>
+
+<p>With the release of GTA VI, I thought it would be funny and cool to inject this project with a little bit of that Vice City magic and look.</p>
+<p>I strapped an Arduino UNO Q to my ankle and trained it to walk me from our classroom to the Nolop Makerspace. It has no GPS and no Wi-Fi positioning. It only counts my steps, feels my turns, and has seen me walk the route six times.</p>
+<h2>Hardware</h2>
+<p>An UNO Q with an MPU-6050 on a strap around my right ankle, powered by a USB power bank. The IMU is wired to the SDA and SCL header pins at 3.3 V. The board hosts a web page, and my phone opens it over my phone hotspot, so nothing depends on campus Wi-Fi.</p>
+<figure><img src="../../assets/me193/nav-ankle.webp" alt="" loading="lazy"></figure>
+
+<h2>How it works</h2>
+<p>The microcontroller side samples the IMU at 50 Hz. Everything else runs in Python on the Linux side of the board, once per sample:</p>
+<ol>
+<li><strong>Heading.</strong> A small filter turns the gyro into the direction I am facing. It trusts the accelerometer only while my foot is planted, and it learns the gyro offset whenever I stand still.</li>
+<li><strong>Steps.</strong> Our StepNet step counter from the last project marks each step.</li>
+<li><strong>Stairs.</strong> A small model looks at each step and decides if it was on stairs.</li>
+<li><strong>Turns.</strong> A change of more than 50 degrees within 6 steps counts as a turn.</li>
+<li><strong>Features.</strong> Each step becomes 19 numbers: how far along I am, heading, turns so far, steps since the last turn, stairs, and so on.</li>
+<li><strong>Policy.</strong> A small neural network reads those numbers and gives two answers: the next move (left, right, stairs or arrive) and how many steps until it.</li>
+</ol>
+<p>The policy never sees raw IMU data. That was the first hint in the assignment, and it is what makes a handful of walks enough to train on.</p>
+<h2>Recording walks</h2>
+<p>The board serves a page with three modes: Navigate, Record demo, and DAgger walk. To record, I stand at the start, press Record demo, stand still for a few seconds so the gyro settles, then walk. I tap Left or Right as I make each turn, tap Stairs at the top and bottom of each flight, and tap Arrived at the door.</p>
+<p>Each walk saves the raw IMU data and my taps, not the features. That way I can change the pipeline later and replay every walk through it again.</p>
+<h2>Cleaning the labels</h2>
+<p>Labeling while walking is hard. My taps landed one to three steps late, and that is enough to teach the navigator the wrong moment to speak. So before training, each walk is replayed and every Left or Right tap is moved onto the real turn in the heading data, as long as one is within 12 steps. Stairs and Arrived taps are shifted back by my reaction time.</p>
+<p>The tool draws a plot of each walk so I can check it. In the plot below the blue line is my heading at each step, the dotted lines are my taps, and the solid lines are where the labels ended up. The one thing I had to fix by hand was the two left turns at the bottom of the stairs. They are so close together that the cleaner put both labels on the same step.</p>
+<figure><img src="../../assets/me193/nav-labels.webp" alt="" loading="lazy"></figure>
+
+<h2>Training</h2>
+<p>I recorded four demo walks, then trained. The policy is a two-layer network trained in PyTorch on my laptop and run in plain numpy on the board. To see how well it had learned, I tested each walk on a navigator trained only on the other walks.</p>
+<table>
+<thead>
+<tr>
+<th>Walk</th>
+<th>Next move correct</th>
+<th>Distance error</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Demo 1</td>
+<td>94.4%</td>
+<td>2.6 steps</td>
+</tr>
+<tr>
+<td>Demo 2</td>
+<td>98.8%</td>
+<td>1.8 steps</td>
+</tr>
+<tr>
+<td>Demo 3</td>
+<td>73.0%</td>
+<td>3.5 steps</td>
+</tr>
+<tr>
+<td>Demo 4</td>
+<td>94.4%</td>
+<td>1.9 steps</td>
+</tr>
+<tr>
+<td>DAgger 1</td>
+<td>96.6%</td>
+<td>2.6 steps</td>
+</tr>
+<tr>
+<td>DAgger 2</td>
+<td>96.2%</td>
+<td>2.7 steps</td>
+</tr>
+</tbody>
+</table>
+<p>These numbers are from the final training run on all six walks. Demo 3 is the odd one out. I only stood still for about a second at the start of that walk, so the gyro offset was half learned and my heading drifted 77 degrees down a straight hallway.</p>
+<p>The stairs model is a logistic regression on each step, trained from my stairs taps. It gets about 81% of the training steps right.</p>
+<h2>DAgger walks</h2>
+<p>In a DAgger walk the navigator gives the instructions and I tap what I actually do, plus a Wrong button when it tells me something wrong. Those walks count double in training. I did two, which brought the total to six of the ten allowed.</p>
+<p>Both DAgger walks were cut short. The navigator said I had arrived about ten steps early, the arrival screen covered the buttons, and pressing Done saved the walk right there. I fixed the page so that in a DAgger walk I keep walking and tap Arrived myself, and I set the arrival point for those two walks from the demos.</p>
+<h2>The phone page</h2>
+<p>The page is what I look at while walking, so I spent some time on it. The top strip shows the next move and the distance to it, and turns orange when the turn is now. Below it is a map of the building.</p>
+<p>The outside of the map comes from OpenStreetMap. The inside comes from photos I took of the floor plans posted in the hallways: a script traces the rooms and corridors by color and lines them up with the building outline. Zooming into the building brings up the floor plan, and the floor switches on its own when I take the stairs.</p>
+<p>The arrow on the map follows the planned route by step count. Indoors the board has no way to know where I am on the plan, and the raw path drifts through walls after the stairs, so I stopped drawing it there. The raw path is still on a second page I use on my laptop, along with the live IMU data and what the policy is thinking.</p>
+<p>I also added a radio that shuffles through songs stored on the board.</p>
+<h2>What went wrong</h2>
+<ul>
+<li><strong>Heading drift.</strong> The gyro has a resting offset of about 9 degrees per second. The board learns it while I stand still, and if I start walking too early the heading drifts. I now count to five before the first step.</li>
+<li><strong>Power.</strong> My first power bank could not keep the board running. It kept restarting before it finished booting, and all I saw was the startup animation looping on the LED matrix. The board log showed more than 30 crashed boots.</li>
+<li><strong>Early arrival.</strong> The navigator tends to say I have arrived about ten steps before the door. The DAgger walks were meant to fix this, and they were the ones that got cut short.</li>
+<li><strong>One route, one person.</strong> Every walk is mine, so the navigator has only seen my stride. Someone with a different stride would reach each turn at a different step count.</li>
+<li><strong>The map is not a position fix.</strong> The arrow follows the route by step count. If I walked off the route, the map would not show it.</li>
+</ul>
+<h2>Guiding someone who did not know the way</h2>
+<p>So I don’t have video proof but Fiona was able to complete the walk from the classroom to NOLOP during class time. Please remember seeing this!</p>
+<h2>Reflection</h2>
+<p><strong>What I learned.</strong> Behavior cloning works on very little data if the inputs are good. The policy sees steps, turns and stairs instead of raw IMU data, and four demo walks were enough for it to learn the route. I also learned how much the quality of the labels matters. Moving each tap onto the real turn did more than recording another walk would have.</p>
+<p><strong>What I am most proud of.</strong> The guided run in the video at the top. The phone told me each turn and the stairs at about the right moment, and it ended at the Nolop door.</p>
+<p><strong>What took a while.</strong> Getting the board to run away from my laptop. The power bank problem looked like a software bug for a long time, and the board would also join campus Wi-Fi instead of my hotspot, where my phone could not reach it.</p>
+<p><strong>Most spectacular failure.</strong> The third demo walk. I started walking too soon, and the board thought I had turned 77 degrees while I was walking in a straight line down the hallway. It messed up my data and I had to delete that run.</p>
+<h2>Code</h2>
+<p><a href="https://github.com/rafaeshafi/Me193/tree/main/P9-Navigation">github.com/rafaeshafi/Me193/tree/main/P9-Navigation</a></p></div>
+  
+  <nav class="pager">
+    <a class="bevel" href="me193-ping-pong.html">◀ Previous: A Little Ping Pong</a>
+    <a class="bevel" href="me193-silly-walks.html">Next: Simulated Silly Walks ▶</a>
+  </nav>
+</div></section>
+
+</main>
+<footer class="foot">
+  <div class="win"><div class="titlebar"><b>Contact</b> <span class="sub">where to find me</span><span class="ctl"><i>_</i><i>□</i><i>×</i></span></div>
+  <div class="foot-grid">
+    <div class="inset"><span class="label">Contact</span><a href="mailto:luca.lodewick@tufts.edu">luca.lodewick@tufts.edu</a></div>
+    <div class="inset"><span class="label">Location</span>Medford, MA | Brooklyn, NY</div>
+    <div class="inset"><span class="label">Elsewhere</span><a href="https://www.linkedin.com/in/lucalodewick/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/Lucalo44" target="_blank" rel="noopener">GitHub</a></div>
+  </div></div>
+  <div class="viewbar"><span>view</span><a href="../../index.html">Clean</a><a href="../../retro/index.html">Retro Aqua</a><a class="on" href="../../web1/index.html">Web 1.0</a></div>
+</footer>
+<div class="lightbox" hidden><img alt=""><button aria-label="Close">×</button></div>
+<script src="../site.js"></script>
+
+
+
+
+</body>
+</html>

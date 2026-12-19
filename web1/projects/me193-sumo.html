@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sumo Wrestling Robot, Luca Lodewick</title>
+<meta name="description" content="A flipper-armed sumo bot with limit switches, a color sensor and LEGO joystick control.">
+<link rel="icon" href="../../assets/site/headshot.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+
+
+
+
+</head>
+<body class="page-project">
+<header class="bar">
+  <a class="logo" href="../index.html"><span class="star">★</span><span class="logo-text">Luca Lodewick</span></a>
+  <nav class="btns">
+    <a class="bevel" href="../engineering.html">ENGINEERING</a>
+    <a class="bevel" href="../music.html">MUSIC</a>
+    <a class="bevel" href="../index.html#about">ABOUT</a>
+    <a class="bevel" href="../../assets/site/Luca_Lodewick_Resume.pdf" target="_blank" rel="noopener">RESUME</a>
+    <a class="bevel stop" href="mailto:luca.lodewick@tufts.edu">CONTACT</a>
+  </nav>
+</header>
+<main class="desk">
+
+<section class="win project"><div class="titlebar"><span class="num">HW 5</span><b>Sumo Wrestling Robot</b> <span class="sub"></span><span class="ctl"><i>_</i><i>□</i><i>×</i></span></div><div class="win-body">
+  <p class="crumbs"><a href="../index.html">Portfolio</a> / <a href="../engineering.html">Engineering</a> / <a href="me193.html">ME193</a></p>
+  <p class="sub-label">HW 5</p><h1 class="proj-title">Sumo Wrestling Robot</h1>
+  <p class="proj-desc">A flipper-armed sumo bot with limit switches, a color sensor and LEGO joystick control.</p>
+  <table class="spec spec-row">
+    <tr><th>Class</th><td><a href="me193.html">ME193 · Special Topics: AI in Mobile Robots</a></td></tr>
+    <tr><th>Group Members</th><td>Luca &amp; Courtland</td></tr>
+    <tr><th>Tags</th><td><span class="tagbox">Electronics</span> <span class="tagbox">Fabrication</span> <span class="tagbox">Programming</span> </td></tr>
+  </table>
+  
+  <div class="inset prose"><figure><img src="../../assets/me193/sumo-robot.webp" alt="" loading="lazy"></figure>
+
+<h2>This is what we did</h2>
+<p>Our robot is an acrylic chassis that we used double sided tape to mount parts to. Our controls use the Lego joystick which communicates to the Arduino using MQTT. The Arduino powers the motors and is connected to the limit switches. The limit switches, when depressed initiate the flipper via the Arduino communicating back to the Lego double motor via MQTT. The flipper is the Lego protrusion off the front of the robot which attempts to lift the competitor off their wheels. We also used the Lego color sensor to sense if the robot is being pushed back out of the circle. When the sensor detects blue tape, the robot jolts forward in an effort to reenter the circle.</p>
+<a class="linkcard" href="https://github.com/Lucalo44/ME193-Code/tree/main/sumo%20wrestling" target="_blank" rel="noopener"><span class="linkcard-kind">Code</span><span class="linkcard-name">ME193-Code/sumo wrestling</span></a></div>
+  
+  <nav class="pager">
+    <a class="bevel" href="me193-gait-identifier.html">◀ Previous: Gait Identifier</a>
+    <a class="bevel" href="me193-door-to-door.html">Next: Door-to-door Service ▶</a>
+  </nav>
+</div></section>
+
+</main>
+<footer class="foot">
+  <div class="win"><div class="titlebar"><b>Contact</b> <span class="sub">where to find me</span><span class="ctl"><i>_</i><i>□</i><i>×</i></span></div>
+  <div class="foot-grid">
+    <div class="inset"><span class="label">Contact</span><a href="mailto:luca.lodewick@tufts.edu">luca.lodewick@tufts.edu</a></div>
+    <div class="inset"><span class="label">Location</span>Medford, MA | Brooklyn, NY</div>
+    <div class="inset"><span class="label">Elsewhere</span><a href="https://www.linkedin.com/in/lucalodewick/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/Lucalo44" target="_blank" rel="noopener">GitHub</a></div>
+  </div></div>
+  <div class="viewbar"><span>view</span><a href="../../index.html">Clean</a><a href="../../retro/index.html">Retro Aqua</a><a class="on" href="../../web1/index.html">Web 1.0</a></div>
+</footer>
+<div class="lightbox" hidden><img alt=""><button aria-label="Close">×</button></div>
+<script src="../site.js"></script>
+
+
+
+
+</body>
+</html>

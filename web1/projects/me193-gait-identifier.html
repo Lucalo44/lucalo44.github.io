@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gait Identifier, Luca Lodewick</title>
+<meta name="description" content="Telling standing, walking, running and biking apart from an ankle IMU, one model against another.">
+<link rel="icon" href="../../assets/site/headshot.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css">
+
+</head>
+<body class="page-project">
+<header class="bar">
+  <a class="logo" href="../index.html"><span class="star">★</span><span class="logo-text">Luca Lodewick</span></a>
+  <nav class="btns">
+    <a class="bevel" href="../engineering.html">ENGINEERING</a>
+    <a class="bevel" href="../music.html">MUSIC</a>
+    <a class="bevel" href="../index.html#about">ABOUT</a>
+    <a class="bevel" href="../../assets/site/Luca_Lodewick_Resume.pdf" target="_blank" rel="noopener">RESUME</a>
+    <a class="bevel stop" href="mailto:luca.lodewick@tufts.edu">CONTACT</a>
+  </nav>
+</header>
+<main class="desk">
+
+<section class="win project"><div class="titlebar"><span class="num">HW 6</span><b>Gait Identifier</b> <span class="sub"></span><span class="ctl"><i>_</i><i>□</i><i>×</i></span></div><div class="win-body">
+  <p class="crumbs"><a href="../index.html">Portfolio</a> / <a href="../engineering.html">Engineering</a> / <a href="me193.html">ME193</a></p>
+  <p class="sub-label">HW 6 · GaitID</p><h1 class="proj-title">Gait Identifier</h1>
+  <p class="proj-desc">Telling standing, walking, running and biking apart from an ankle IMU, one model against another.</p>
+  <table class="spec spec-row">
+    <tr><th>Class</th><td><a href="me193.html">ME193 · Special Topics: AI in Mobile Robots</a></td></tr>
+    
+    <tr><th>Tags</th><td><span class="tagbox">Python</span> <span class="tagbox">Machine Learning</span> <span class="tagbox">Electronics</span> </td></tr>
+  </table>
+  
+  <div class="inset prose"><p>This project was interesting, as pairing a non-lego sensor with the UNOQ was quite freeing - assuming the UNOq worked. Setting up the MPU-6050 with an Arduino UNO Q was fairly straightforward with minimal soldering and jumper wires. The data acquisition was taken at 50hz, then sorted by 2-second slices of motion into one of four activities: standing still, walking, running, or biking. The real question was not only whether it could tell those apart, but also how much it mattered what the model was allowed to see, so I built two models and pitted them against each other: one that only gets a single number (the hardest jolt along one axis) and one that gets everything the sensor reports. This was not a major success initially, as my first round of training came back at a whopping 0% (the sensor had been asleep the entire time, leading to a lovely eight-minute set of zeroes), but after forcing the board to wake the sensor back up whenever it reads nothing, the full model now classifies my movement with 99.8% accuracy. To demo this, a stick-figure animation walks a whole group through it one user at a time.</p>
+<figure class="video"><video controls preload="metadata" playsinline src="../../assets/me193/GaitID_media_demo.mp4"></video></figure>
+
+<p>While I would like to include a video of myself wearing the device, earlier today my dear UNOq inexplicably became vegetative, thus losing my ability to further interact or even access the board. Having seen it work moments before, I am saddened and shocked by this turn. The video above demonstrates the UI of the program, as it would show if the sensor was working.</p>
+<figure><img src="../../assets/me193/GaitID_media_models.webp" alt="" loading="lazy"></figure>
+
+<p>The left half is Model 1's entire decision process. Each curve is the Gaussian fit to one activity's peak values. The shaded bands mark which activity wins at each peak. The dots below are all 440 training windows, one row per activity. The weak spot is easy to find: walking and biking overlap across the 0.79g threshold, and every walking window left of that line gets labeled biking.</p>
+<p>The right half shows Model 2's 12 largest weights. Blue means a high value of that feature argues for an activity, and red means it argues against. Reading down a column gives the model's picture of each activity. Biking, for example, is a fast, regular |ω| rhythm with the shin tilted differently than in walking. <code>tools/plot_models.py</code> rebuilds the figure from whatever <code>tools/train.py</code> last saved. An interactive version with confusion matrices and example decisions lives on the explainer page.</p>
+<h2>Model 1: one number</h2>
+<p>Model 1 reduces each 2s window to one number: the largest deviation from the median along a single accelerometer axis (<code>peak_feature</code> in <code>gaitid/features.py</code>). Subtracting the median removes gravity and strap tilt. What remains is roughly how hard the ankle got jolted. To pick the axis, <code>tools/train.py</code> cross-validates all three and keeps the best one. That was x at 87%, with y and z trailing at 69% and 66%.</p>
+<p>The classifier is Gaussian naive Bayes. It fits one Gaussian per activity to the peak values, weighted by how common that activity is. A new window goes to whichever curve is tallest at its peak. With a single input, this collapses into four ranges on a ruler. Standing still wins below 0.24g, biking from 0.24 to 0.79g, walking from 0.79 to 1.72g, and running above that.</p>
+<p>I like that the whole model fits on one chart. Unfortunately, pedaling jolts the ankle about as much as a gentle step does. That puts biking between standing and walking, and the model has no second feature to separate them. To score it, I used grouped cross-validation, which holds out whole recordings. Model 1 landed at 87.3%, and it labeled 24 of the 110 walking windows as biking.</p>
+<h2>Model 2: everything the sensor says</h2>
+<p>Model 2 describes the same window with 30 features. The first 18 are the mean, standard deviation, and peak of each of the six IMU axes. The other 12 come from |a| and |ω|, which don't depend on how the strap is turned. They include the dominant frequency between 0.5 and 6Hz and the share of motion at that frequency.</p>
+<p>The classifier is multinomial logistic regression on standardized features. Each activity gets one weight per feature, and a softmax turns the four scores into probabilities. Inference is plain numpy in <code>gaitid/model.py</code>, so the same model also runs on the UNO Q's Linux side.</p>
+<p>Under the same cross-validation, Model 2 got 439 of 440 windows right (99.8%). The lone miss was a running window labeled walking.</p>
+<p>To find where that margin comes from, I retrained Model 2 with parts of its input removed. Dropping the three axis means, which mostly encode tilt, only lowered it to 99.5%. The mean, standard deviation, and peak of the x axis alone reached 99.3%. The gain isn't coming from the extra sensors. It comes from summarizing the window better, since a peak is one sample out of 100 and a standard deviation uses all of them.</p>
+<p>Of note, the dataset is small: two 60s takes per activity, all of me, recorded in one session with the sensor on my ankle. I expect these numbers to drop once more data is added.</p>
+<p>All code can be found at the link below:</p>
+<a class="linkcard" href="https://github.com/Lucalo44/ME193-Code/tree/main/GaitID" target="_blank" rel="noopener"><span class="linkcard-kind">Code</span><span class="linkcard-name">ME193-Code/GaitID</span></a>
+<h2>Reflection questions</h2>
+<p><strong>What we learned:</strong> There are so so many methods to fit data to a model.</p>
+<p><strong>What we are most proud of:</strong> The animation is very cute and minimal</p>
+<p><strong>What took a while (was tough):</strong> Getting sensor readings and having the accelerometer stay awake was for some reason a hassle.</p>
+<p><strong>Most spectacular failure:</strong> I ran around my room with the blinds open and probably looked insane.</p></div>
+  
+  <nav class="pager">
+    <a class="bevel" href="me193-step-counter.html">◀ Previous: StepNet Step Counter</a>
+    <a class="bevel" href="me193-sumo.html">Next: Sumo Wrestling Robot ▶</a>
+  </nav>
+</div></section>
+
+</main>
+<footer class="foot">
+  <div class="win"><div class="titlebar"><b>Contact</b> <span class="sub">where to find me</span><span class="ctl"><i>_</i><i>□</i><i>×</i></span></div>
+  <div class="foot-grid">
+    <div class="inset"><span class="label">Contact</span><a href="mailto:luca.lodewick@tufts.edu">luca.lodewick@tufts.edu</a></div>
+    <div class="inset"><span class="label">Location</span>Medford, MA | Brooklyn, NY</div>
+    <div class="inset"><span class="label">Elsewhere</span><a href="https://www.linkedin.com/in/lucalodewick/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/Lucalo44" target="_blank" rel="noopener">GitHub</a></div>
+  </div></div>
+  <div class="viewbar"><span>view</span><a href="../../index.html">Clean</a><a href="../../retro/index.html">Retro Aqua</a><a class="on" href="../../web1/index.html">Web 1.0</a></div>
+</footer>
+<div class="lightbox" hidden><img alt=""><button aria-label="Close">×</button></div>
+<script src="../site.js"></script>
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-matlab.min.js"></script>
+
+
+</body>
+</html>
