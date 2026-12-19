@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gait Identifier, Luca Lodewick</title>
-<meta name="description" content="Telling standing, walking, running and biking apart from an ankle IMU, one model against another.">
+<meta name="description" content="Standing, walking, running or biking? Two models go head to head on the same ankle IMU data.">
 <link rel="icon" href="../../assets/site/headshot.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -33,7 +33,7 @@
   <section class="win proj-win"><div class="titlebar"><span class="lights"><i></i><i></i><i></i></span><span class="wtitle">Gait Identifier</span></div><div class="win-body">
     
     <p class="sub-label">HW 6 · GaitID</p><h1 class="proj-title">Gait Identifier</h1>
-    <p class="proj-desc">Telling standing, walking, running and biking apart from an ankle IMU, one model against another.</p>
+    <p class="proj-desc">Standing, walking, running or biking? Two models go head to head on the same ankle IMU data.</p>
     <div class="prose"><p>This project was interesting, as pairing a non-lego sensor with the UNOQ was quite freeing - assuming the UNOq worked. Setting up the MPU-6050 with an Arduino UNO Q was fairly straightforward with minimal soldering and jumper wires. The data acquisition was taken at 50hz, then sorted by 2-second slices of motion into one of four activities: standing still, walking, running, or biking. The real question was not only whether it could tell those apart, but also how much it mattered what the model was allowed to see, so I built two models and pitted them against each other: one that only gets a single number (the hardest jolt along one axis) and one that gets everything the sensor reports. This was not a major success initially, as my first round of training came back at a whopping 0% (the sensor had been asleep the entire time, leading to a lovely eight-minute set of zeroes), but after forcing the board to wake the sensor back up whenever it reads nothing, the full model now classifies my movement with 99.8% accuracy. To demo this, a stick-figure animation walks a whole group through it one user at a time.</p>
 <figure class="video"><video controls preload="metadata" playsinline src="../../assets/me193/GaitID_media_demo.mp4"></video></figure>
 

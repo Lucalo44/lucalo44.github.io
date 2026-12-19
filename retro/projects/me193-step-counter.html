@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>StepNet Step Counter, Luca Lodewick</title>
-<meta name="description" content="A 70,657-weight convolutional network that counts steps from two ankle IMUs.">
+<meta name="description" content="StepNet, a convolutional network that counts my steps from two ankle IMUs, and occasionally while I am standing still.">
 <link rel="icon" href="../../assets/site/headshot.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -33,7 +33,7 @@
   <section class="win proj-win"><div class="titlebar"><span class="lights"><i></i><i></i><i></i></span><span class="wtitle">StepNet Step Counter</span></div><div class="win-body">
     
     <p class="sub-label">HW 7 · How many steps?</p><h1 class="proj-title">StepNet Step Counter</h1>
-    <p class="proj-desc">A 70,657-weight convolutional network that counts steps from two ankle IMUs.</p>
+    <p class="proj-desc">StepNet, a convolutional network that counts my steps from two ankle IMUs, and occasionally while I am standing still.</p>
     <div class="prose"><h2>GaitID Step Counter</h2>
 <p>Converting the already existing framework of my GaitID software to count steps was fairly simple. I knew that training and the ensuing neural net would be important so I focused on that rather than maximizing sensors. To add a second sensor, I strapped a LEGO Education Double Motor to my left ankle for its built-in IMU. One sensor per ankle puts every heel strike right under one of them. The result is StepNet, a 70,657-weight convolutional network that counted my walk to class with only the board on my leg.</p>
 <figure class="anim"><video src="../../assets/me193/GaitID_notion_media_devices-all-modes.mp4" autoplay loop muted playsinline preload="metadata"></video></figure>
