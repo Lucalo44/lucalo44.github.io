@@ -38,7 +38,9 @@
     <tr><th>Tags</th><td><span class="tagbox">Electronics</span> <span class="tagbox">Fabrication</span> <span class="tagbox">Programming</span> </td></tr>
   </table>
   
-  <div class="inset prose"><figure><img src="../../assets/me193/sumo-robot.webp" alt="" loading="lazy"></figure>
+  <div class="inset prose"><figure class="video"><video controls preload="none" playsinline poster="../../assets/me193/sumo-match.jpg" src="../../assets/me193/sumo-match.mp4"></video></figure>
+
+<figure><img src="../../assets/me193/sumo-robot.webp" alt="" loading="lazy"></figure>
 
 <h2>This is what we did</h2>
 <p>Our robot is an acrylic chassis that we used double sided tape to mount parts to. Our controls use the Lego joystick which communicates to the Arduino using MQTT. The Arduino powers the motors and is connected to the limit switches. The limit switches, when depressed initiate the flipper via the Arduino communicating back to the Lego double motor via MQTT. The flipper is the Lego protrusion off the front of the robot which attempts to lift the competitor off their wheels. We also used the Lego color sensor to sense if the robot is being pushed back out of the circle. When the sensor detects blue tape, the robot jolts forward in an effort to reenter the circle.</p>

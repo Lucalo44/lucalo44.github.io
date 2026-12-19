@@ -38,7 +38,9 @@
     <tr><th>Tags</th><td><span class="tagbox">Python</span> <span class="tagbox">Machine Learning</span> <span class="tagbox">Electronics</span> </td></tr>
   </table>
   
-  <div class="inset prose"><h2>GaitID Step Counter</h2>
+  <div class="inset prose"><figure class="video tall"><video controls preload="none" playsinline poster="../../assets/me193/step-walk.jpg" src="../../assets/me193/step-walk.mp4"></video></figure>
+
+<h2>GaitID Step Counter</h2>
 <p>Converting the already existing framework of my GaitID software to count steps was fairly simple. I knew that training and the ensuing neural net would be important so I focused on that rather than maximizing sensors. To add a second sensor, I strapped a LEGO Education Double Motor to my left ankle for its built-in IMU. One sensor per ankle puts every heel strike right under one of them. The result is StepNet, a 70,657-weight convolutional network that counted my walk to class with only the board on my leg.</p>
 <figure class="anim"><video src="../../assets/me193/GaitID_notion_media_devices-all-modes.mp4" autoplay loop muted playsinline preload="metadata"></video></figure>
 
