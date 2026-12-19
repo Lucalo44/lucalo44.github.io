@@ -79,6 +79,8 @@
 <p>Sending the assignment example word for word to <code>ME193/q/luca/cmd</code> returned "I am done" on <code>luca</code> after 33.5 seconds, with HI written across the matrix. The fast path declines this command, as the "and then" means two separate steps, so it is handed to the model, which plans a <code>matrix_text</code> of “HI” followed by an <code>mqtt_publish</code> of "I am done". On the base 1.7B model the first pass dropped the publish completely, so a repair pass was added that pins the model's own thinking and forces both steps back in. The 0.8B model returned in 22.7 seconds compared to the 1.7B's 33.5, but the slower model was the one that got it right every time. Correctness, for me, trumps speed in this use case.</p>
 <p>The <code>/status</code> topic answers in about 0.3 seconds through the public broker (214–330 ms round trip), even while the model is in the middle of a plan, since it is answered on the MQTT thread itself rather than waiting in the queue. Asking "what is your yaw? reply on luca" returned "yaw is 91.8" from the real IMU in 27 seconds. The model never actually sees the sensor, instead writing <code>yaw is {imu.yaw}</code> and letting the executor read the LEGO motor's IMU as the message goes out.</p>
 <p>Dancing does not always need the model. "dance a waltz" is planned by the fast path in under a millisecond, pulling a library style in real 3/4 time with a three beat count in and smooth, gliding motion. The best run came from playing Rather Be from my phone and sending "dance salsa to this song", where the robot heard 121 bpm and danced 8 bars of salsa on the song's beat, firing all 152 of its 152 moves in 33 seconds from command to reply. The wheels landed 1.3 ms off the beat on average (worst 2.4 ms) and the LEGO arms 19.7 ms (worst 62.7 ms, about one Bluetooth round trip). As the mic opens the moment the command arrives, most of the 8 seconds of listening it needs happens while the model is still planning.</p>
+<figure class="video"><video controls preload="none" playsinline poster="../../assets/me193/final-demo.jpg" src="../../assets/me193/final-demo.mp4"></video></figure>
+
 <figure><img src="../../assets/me193/final-photo.webp" alt="" loading="lazy"></figure>
 
 <h3>What it can do, simplest → most complex</h3>
@@ -95,6 +97,8 @@
 </ol>
 <p>The UI emphasizes how the system breaks down each prompt and its thinking during processing. Allowing the user to see the tokens and their output and skill calls is an important step in getting a look under the hood.</p>
 <h2>3. How it works</h2>
+<figure class="video"><video controls preload="none" playsinline poster="../../assets/me193/final-movie.jpg" src="../../assets/me193/final-movie.mp4"></video></figure>
+
 <p>The movie follows a single command from the broker to the robot and back. The command tile drops onto the rail, reaches the router and is sent down the LLM lane, where it is planned token by token, checked, and finally written onto the matrix as HI before "I am done" is sent back out. It closes on "stop", which skips the model entirely and freezes the robot mid-waltz.</p>
 <figure><img src="../../assets/me193/final-flow.webp" alt="" loading="lazy"></figure>
 
@@ -216,6 +220,8 @@
 <p>The misses in v1 pointed back to the data, as negations failed because one branch of my generator never ran. v3 then failed the regression gate at 81/84 and 1.6 seconds slower, with all three regressions coming from new material crowding out old patterns (post-dance reports, "canon" as a mode, and which skill takes fact questions). v3b fixed this with a shorter prompt (878 tokens instead of 915), sharper rules and rebalanced data, cutting body phrasing from half to 30% of two-part dances and adding 816 dance-mode and 562 report examples. It trained in 50 minutes on an A100 to a validation loss of 0.0226.</p>
 <p>After song dancing was added, the full set was re-run at 93/95, identical command by command, as the prompt still hashes the same byte for byte. v3 had already been trained on <code>dance_to_music</code> as a "not yet" stub, so building the real skill needed no retrain.</p>
 <h2>7. How the transformer works</h2>
+<figure class="video"><video controls preload="none" playsinline poster="../../assets/me193/final-transformer-movie.jpg" src="../../assets/me193/final-transformer-movie.mp4"></video></figure>
+
 <figure><img src="../../assets/me193/final-transformer.webp" alt="" loading="lazy"></figure>
 
 <p>The movie walks through the model running on the robot one piece at a time, tying each piece back to a decision it forced in Ground Control.</p>
